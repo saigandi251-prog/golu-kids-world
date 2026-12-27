@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17132d"><title>Bangaram AI</title>
+<style>
+:root{color-scheme:dark;--bg:#100e1d;--panel:#1d1930;--line:#393250;--pink:#ff79b9;--violet:#a995ff;--text:#f8f5ff;--muted:#b8b0cc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#34234d 0,transparent 38%),var(--bg);color:var(--text);font:16px system-ui,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 16px 40px}.top{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--pink),var(--violet));display:grid;place-items:center;font-size:25px;color:#21152d}.sub{color:var(--muted);font-size:13px}.status{margin-left:auto;color:#9fe7bf;font-size:12px}
+h1{font-size:25px;margin:0}.intro{margin:24px 0;color:var(--muted);line-height:1.55}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mode{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:16px;border-radius:16px;text-align:left;font-weight:700;font-size:16px}.mode small{display:block;color:var(--muted);font-weight:400;margin-top:5px}.mode.active{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink) inset}
+.card{background:rgba(29,25,48,.92);border:1px solid var(--line);border-radius:18px;padding:17px;margin-top:16px}.card h2{font-size:17px;margin:0 0 10px}.chat{height:250px;overflow:auto;display:flex;flex-direction:column;gap:10px}.bubble{padding:11px 13px;border-radius:14px;max-width:90%;line-height:1.45;white-space:pre-wrap}.bot{background:#302845;align-self:flex-start}.user{background:#56385e;align-self:flex-end}
+.controls{display:flex;gap:8px;margin-top:12px}.controls input,.field{min-width:0;flex:1;background:#100e1d;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:inherit}.btn{border:0;border-radius:12px;padding:11px 14px;background:linear-gradient(120deg,var(--pink),var(--violet));color:#20142d;font-weight:800}.secondary{background:#332b48;color:var(--text);border:1px solid var(--line)}
+textarea{width:100%;min-height:105px;resize:vertical;background:#100e1d;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.hint{color:var(--muted);font-size:12px;line-height:1.5}.hidden{display:none}
+@media(max-width:430px){.controls{flex-wrap:wrap}.controls input{flex-basis:100%}.status{font-size:11px}}
+</style></head>
+<body><main>
+<header class="top"><div class="logo">♥</div><div><h1>Bangaram</h1><div class="sub">Your friendly voice assistant</div></div><div class="status">● Prototype ready</div></header>
+<p class="intro">Hey mawa! I'm Bangaram. Choose a mode and let's get started. This first version runs in your browser; live AI answers will be connected in a later step.</p>
+<section class="modes" aria-label="Assistant modes">
+<button class="mode active" id="personal">❤️ Personal Mode<small>Chat, ideas and everyday help</small></button>
+<button class="mode" id="youtube">🎬 YouTube Mode<small>Golu Kids World video planning</small></button>
+</section>
+<section class="card"><h2 id="chatTitle">Personal Mode</h2><div class="chat" id="chat" aria-live="polite"><div class="bubble bot">Hi mawa! Nenu Bangaram. Type a message or tap the mic if your browser supports voice input. 💜</div></div>
+<div class="controls"><input id="message" placeholder="Message Bangaram…" autocomplete="off"><button class="btn" id="send">Send</button><button class="btn secondary" id="mic" title="Voice input">🎙️</button></div><div class="hint">Voice features depend on browser and device support. No microphone audio is stored by this demo.</div></section>
+<section class="card hidden" id="ytPanel"><h2>Golu Kids World – Video idea helper</h2><p class="hint">Enter a topic to get a starter title, short description and scene outline. Review everything before publishing.</p><input class="field" id="topic" placeholder="e.g. Learn five colors"><div class="row"><button class="btn" id="generate">Create video plan</button></div><textarea id="plan" placeholder="Your video plan will appear here…" readonly></textarea><div class="row"><button class="btn secondary" id="speak">🔊 Read aloud</button><button class="btn secondary" id="copy">Copy plan</button></div></section>
+<section class="card"><h2>What this version can do</h2><p class="hint">• Switch between Personal and YouTube modes<br>• Use supported browser speech input and text-to-speech<br>• Create a simple Golu Kids World video outline<br><br>Not connected yet: cloud AI model, background listening, app installation and automatic YouTube publishing. We'll add these safely in later steps.</p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let mode='personal';
+function add(text,who){const d=document.createElement('div');d.className='bubble '+who;d.textContent=text;$('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight}
+function setMode(next){mode=next;$('personal').classList.toggle('active',next==='personal');$('youtube').classList.toggle('active',next==='youtube');$('ytPanel').classList.toggle('hidden',next!=='youtube');$('chatTitle').textContent=next==='personal'?'Personal Mode':'YouTube Mode';}
+$('personal').onclick=()=>setMode('personal');$('youtube').onclick=()=>setMode('youtube');
+function reply(msg){const m=msg.toLowerCase();if(mode==='youtube'){add('YouTube Mode is ready. Use the Video idea helper below to create a starter plan for your topic. 💜','bot');return}let answer='I can help you plan, learn, brainstorm or organize your day. Live AI connection is the next build step.';if(/hello|hi|hey/.test(m))answer='Hey mawa! ❤️ Ela unnav?';else if(/youtube|golu|video/.test(m))answer='Switch to YouTube Mode and enter a topic. I can prepare a starter video outline.';else if(/time table|schedule|study/.test(m))answer='Tell me your goal and available time. I can help make a practical timetable.';add(answer,'bot')}
+function send(){const v=$('message').value.trim();if(!v)return;add(v,'user');$('message').value='';reply(v)}
+$('send').onclick=send;$('message').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+$('generate').onclick=()=>{const t=$('topic').value.trim();if(!t){$('plan').value='Please enter a video topic first.';return}$('plan').value='TITLE: '+t+' | Fun Learning with Golu!\n\nDESCRIPTION: Join Golu for a colorful, child-friendly lesson about '+t+'. Learn through simple examples, repetition and a cheerful ending.\n\nSCENE OUTLINE:\n1. Golu greets the children and introduces '+t+'.\n2. Show the first simple example with a bright visual.\n3. Repeat and practise together.\n4. Quick recap with a fun question.\n5. Say goodbye and encourage children to learn with family.\n\nVOICE: Warm, clear, gentle English with simple Telugu phrases.\nAUDIENCE: Ages 2–6. Keep visuals safe, calm and age-appropriate.'};
+$('speak').onclick=()=>{if(!('speechSynthesis'in window)){alert('Text-to-speech is not supported in this browser.');return}const u=new SpeechSynthesisUtterance($('plan').value);u.lang='en-IN';u.rate=.92;speechSynthesis.speak(u)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('plan').value);$('copy').textContent='Copied!'}catch(e){$('plan').focus();$('plan').select();alert('Select and copy the text.')}};
+$('mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('Voice input is not supported in this browser. Try Chrome.');return}const r=new SR();r.lang='en-IN';r.onresult=e=>{$('message').value=e.results[0][0].transcript;send()};r.onerror=()=>alert('Could not hear clearly. Please try again.');r.start()};
+</script></body></html>
