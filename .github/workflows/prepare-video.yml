@@ -1,0 +1,73 @@
+
+name: Prepare Kids Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Video topic"
+        required: true
+        default: "Learn Colors"
+      language:
+        description: "Video language"
+        required: true
+        default: "Telugu and English"
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get repository
+        uses: actions/checkout@v4
+
+      - name: Create video plan
+        env:
+          TOPIC: ${{ inputs.topic }}
+          LANGUAGE: ${{ inputs.language }}
+        run: |
+          mkdir -p video-scripts
+          SLUG=$(echo "$TOPIC" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-')
+          FILE="video-scripts/${SLUG}-video-pack.md"
+
+          cat > "$FILE" <<EOF
+          # Kids Video Pack: $TOPIC
+
+          Language: $LANGUAGE
+          Audience: Kids aged 2–6
+          Style: Cute 3D cartoon
+
+          ## 1. Video idea
+          Create a fun educational video about $TOPIC.
+
+          ## 2. Character
+          Golu: A cute, friendly cartoon character.
+
+          ## 3. Scene plan
+          - Scene 1: Colorful introduction
+          - Scene 2: Golu introduces the topic
+          - Scene 3: Fun learning examples
+          - Scene 4: Interactive question for kids
+          - Scene 5: Happy ending and recap
+
+          ## 4. Voiceover
+          Write a simple, child-friendly $LANGUAGE voiceover.
+
+          ## 5. Sound effects
+          Use cheerful, child-friendly background music and sound effects.
+
+          ## 6. Editing checklist
+          - Add animations
+          - Add subtitles
+          - Add voiceover
+          - Check audio and video
+          - Prepare YouTube title and description
+          EOF
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$FILE"
+          git commit -m "Prepare video plan for $TOPIC" || echo "No changes to commit"
+          git push
