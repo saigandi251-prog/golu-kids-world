@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080713">
+<title>For Mounika ✿</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#080713;color:#f8efff;font-family:Georgia,serif}body{overflow:hidden}
+#editor{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0,#211334,#080713 68%);padding:22px 16px;display:flex;align-items:center;justify-content:center}
+.window{width:min(760px,100%);border:1px solid #49345c;border-radius:16px;overflow:hidden;background:#0d0b17;box-shadow:0 20px 80px #0009}
+.bar{height:42px;background:#191323;display:flex;align-items:center;gap:7px;padding:0 14px;color:#cbb8dc;font:12px system-ui}.dot{width:9px;height:9px;border-radius:50%;background:#f08cbf}.dot:nth-child(2){background:#d8b66b}.dot:nth-child(3){background:#91cda9}.filename{margin-left:8px}
+pre{margin:0;padding:25px 22px;min-height:260px;white-space:pre-wrap;line-height:1.85;color:#d9c9ee;font:clamp(12px,2.8vw,15px)/1.9 ui-monospace,monospace}
+.pink{color:#ff9bcf}.green{color:#a6e6c0}.purple{color:#c4a5ff}.yellow{color:#f3d58a}
+.compile{display:block;margin:0 20px 20px auto;border:1px solid #d78bc2;background:linear-gradient(120deg,#ed9acb,#bba0ff);color:#21152a;border-radius:9px;padding:11px 25px;font-weight:800;font-size:14px}
+#scene{display:none;position:fixed;inset:0;background:radial-gradient(ellipse at 50% 65%,#281633,#090713 70%);overflow:hidden;text-align:center}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.greeting{position:absolute;left:10px;right:10px;top:40%;transform:translateY(-50%);opacity:0;transition:opacity 2s;text-shadow:0 0 22px #ff80c7,0 0 45px #a76cff}
+.greeting.show{opacity:1}.greeting h1{font-size:clamp(28px,7vw,58px);font-weight:400;margin:0 0 12px;color:#ffe2f3}.greeting p{font-size:clamp(16px,4vw,23px);color:#e9c9ff;margin:0}
+.run{position:absolute;right:18px;bottom:20px;border:1px solid #e9a6d6;background:#f4c0e2;color:#27152b;border-radius:30px;padding:12px 24px;font-weight:bold;box-shadow:0 0 25px #e68bc966;display:none}
+#reveal{display:none;position:fixed;inset:0;overflow:auto;background:radial-gradient(ellipse at 50% 25%,#321a3c,#090713 72%);text-align:center;padding:24px 16px 35px}
+.portrait{width:min(78vw,390px);height:min(88vw,440px);object-fit:cover;border-radius:48% 48% 18px 18px;border:2px solid #dba5d8;box-shadow:0 0 35px #e28ad477,0 0 90px #a46be644;opacity:0;transform:scale(.78);transition:all 2.2s ease}
+.portrait.show{opacity:1;transform:scale(1)}
+.finalmsg{font-size:clamp(19px,4.5vw,27px);line-height:1.5;color:#ffe2f3;max-width:650px;margin:22px auto;text-shadow:0 0 18px #cf79ba}
+.caption{font:12px system-ui;color:#c7afcf}
+#photoPick{display:none;margin:12px auto;color:#f7d9ee;font:13px system-ui}
+</style>
+</head>
+<body>
+<section id="editor">
+ <div class="window">
+  <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="filename">a-little-surprise.js</span></div>
+  <pre><span class="purple">const</span> someoneSpecial = <span class="green">"Mounika"</span>;
+<span class="purple">const</span> newYearWish = <span class="green">"Happy New Year rahh Bangaram"</span>;
+
+<span class="pink">function</span> makeAMagicalWish() {
+  <span class="yellow">// a sky full of flowers, just for you</span>
+  bloomFlowers();
+  sendLoveAndHappiness();
+}
+
+<span class="pink">makeAMagicalWish</span>();</pre>
+  <button class="compile" id="compile">▶ Compile</button>
+ </div>
+</section>
+<section id="scene">
+ <canvas id="sky"></canvas>
+ <div class="greeting" id="greeting"><h1>Happy New Year rahh Bangaram</h1><p>May your world bloom with happiness ✿</p></div>
+ <button class="run" id="run">Run ▶</button>
+</section>
+<section id="reveal">
+ <img class="portrait" id="portrait" src="mounika.jpg" alt="Mounika">
+ <div class="finalmsg">This year may become your most happiest and memorable year. 💗</div>
+ <div class="caption">With warm wishes, just for you ✿</div>
+ <label id="photoPick">If the portrait is not showing, choose the photo: <input type="file" id="upload" accept="image/*"></label>
+</section>
+<script>
+const editor=document.getElementById('editor'),scene=document.getElementById('scene'),reveal=document.getElementById('reveal'),canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');
+let flowers=[],raf,started=false;
+function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+addEventListener('resize',resize);resize();
+const colors=['#ff9bcf','#ffd4e8','#c9a5ff','#f4b7a6','#fff0bd','#d9a7e8'];
+function makeFlower(){return{x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.5,s:4+Math.random()*9,vy:.5+Math.random()*1.5,vx:(Math.random()-.5)*.8,r:Math.random()*6.28,vr:(Math.random()-.5)*.025,c:colors[Math.floor(Math.random()*colors.length)],a:.45+Math.random()*.5}}
+function drawFlower(f){ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.r);ctx.globalAlpha=f.a;for(let i=0;i<5;i++){ctx.rotate(Math.PI*2/5);ctx.beginPath();ctx.ellipse(0,-f.s*.65,f.s*.36,f.s*.7,0,0,Math.PI*2);ctx.fillStyle=f.c;ctx.shadowBlur=13;ctx.shadowColor=f.c;ctx.fill()}ctx.beginPath();ctx.arc(0,0,f.s*.22,0,Math.PI*2);ctx.fillStyle='#ffe8a8';ctx.fill();ctx.restore()}
+function animate(){ctx.clearRect(0,0,innerWidth,innerHeight);if(flowers.length<150&&Math.random()<.8)flowers.push(makeFlower());for(const f of flowers){f.y+=f.vy;f.x+=f.vx+Math.sin(f.y*.012)*.35;f.r+=f.vr;drawFlower(f)}flowers=flowers.filter(f=>f.y<innerHeight+30);raf=requestAnimationFrame(animate)}
+document.getElementById('compile').onclick=()=>{editor.style.display='none';scene.style.display='block';if(!started){started=true;animate()}setTimeout(()=>document.getElementById('greeting').classList.add('show'),900);setTimeout(()=>document.getElementById('run').style.display='block',2300)};
+document.getElementById('run').onclick=()=>{cancelAnimationFrame(raf);scene.style.display='none';reveal.style.display='block';setTimeout(()=>document.getElementById('portrait').classList.add('show'),250);const img=document.getElementById('portrait');img.onerror=()=>document.getElementById('photoPick').style.display='block'};
+document.getElementById('upload').onchange=e=>{const f=e.target.files[0];if(f)document.getElementById('portrait').src=URL.createObjectURL(f)};
+</script>
+</body></html>
