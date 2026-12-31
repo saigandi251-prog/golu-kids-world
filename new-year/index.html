@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030205">
+<title>Happy New Year 💜</title>
+<style>
+:root{--ink:#050308;--purple:#c99aff;--pink:#ff8bc8;--soft:#e7c7ff}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);color:#f8edff;font-family:system-ui,sans-serif}
+.screen{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 50%,#12091d 0,#050308 62%);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
+.screen.show{opacity:1;pointer-events:auto}
+#opening{background:#000;flex-direction:column}
+.ready{position:absolute;bottom:max(34px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border:1px solid #9d70c8;background:#130b1d;color:#f4dfff;padding:13px 38px;border-radius:999px;font-size:15px;letter-spacing:3px;box-shadow:0 0 22px #a35be733;cursor:pointer}
+.ready:active,.run:active{transform:translateX(-50%) scale(.97)}
+#typing{display:block;padding:22px 17px 90px;overflow:auto;background:#020204;opacity:0;pointer-events:none}
+#typing.show{opacity:1;pointer-events:auto}
+.terminal{width:min(100%,850px);margin:0 auto}
+.terminalhead{position:sticky;top:0;background:#070609;border-bottom:1px solid #28202e;padding:11px 4px;color:#9e8aa9;font:12px ui-monospace,monospace;z-index:2}
+.dots{color:#e79acb;margin-right:9px;letter-spacing:4px}
+pre{margin:15px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#bdeacb;font:clamp(11px,2.7vw,14px)/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;text-shadow:0 0 8px #7cf5a51a}
+.caret{display:inline-block;width:7px;height:1.1em;background:#d7a7ff;vertical-align:-2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.run{position:fixed;bottom:max(27px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border:1px solid #d5a6ff;background:linear-gradient(120deg,#e6b8ff,#a979e6);color:#1b0c28;font-weight:800;letter-spacing:3px;padding:14px 48px;border-radius:999px;box-shadow:0 0 28px #bd80ff66;cursor:pointer;display:none}
+#show{overflow:hidden}
+#art{position:absolute;inset:0;width:100%;height:100%}
+.final{position:absolute;left:0;right:0;bottom:16%;text-align:center;font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;font-size:clamp(27px,7vw,49px);font-weight:500;color:#f2d5ff;text-shadow:0 0 10px #e5aaff,0 0 26px #ad62e8;opacity:0;transform:translateY(12px) rotate(-3deg);transition:opacity 2.5s ease,transform 2.5s ease;letter-spacing:1px}
+.final.visible{opacity:1;transform:translateY(0) rotate(-3deg)}
+@media(prefers-reduced-motion:reduce){.screen,.final{transition-duration:.2s}}
+</style>
+</head>
+<body>
+<section class="screen show" id="opening" aria-label="Opening">
+<button class="ready" id="ready">READY</button>
+</section>
+<section class="screen" id="typing" aria-label="Code typing">
+<div class="terminal">
+<div class="terminalhead"><span class="dots">● ● ●</span> new-year-surprise.js — composing something special</div>
+<pre id="code"></pre><span class="caret" id="caret"></span>
+</div>
+<button class="run" id="run">RUN</button>
+</section>
+<section class="screen" id="show" aria-label="Heart turning into a rose">
+<canvas id="art"></canvas>
+<div class="final" id="final">Happy New Year rahh 💜</div>
+</section>
+<script>
+const opening=document.getElementById('opening'),typing=document.getElementById('typing'),show=document.getElementById('show');
+const ready=document.getElementById('ready'),run=document.getElementById('run'),codeEl=document.getElementById('code'),caret=document.getElementById('caret');
+const lines=[
+'// A little New Year surprise, made with love',
+'const year = 2027;',
+'const feeling = "a thousand little happy moments";',
+'const wish = "may your days glow softly";',
+'',
+'function breathe生命() {',
+'  return { glow: true, gentle: true, endless: true };',
+'}',
+'',
+'// First, let a little heart appear.',
+'const heart = createHeart({',
+'  color: "violet-pink",',
+'  rhythm: "slow and soft",',
+'  glow: "warm",',
+'});',
+'',
+'heart.beat({ scale: [1, 1.08, 1], duration: 2400 });',
+'heart.float({ distance: 12, duration: 5000 });',
+'',
+'// Let the heart open into tiny lights...',
+'const lights = heart.releaseParticles({',
+'  count: 680,',
+'  color: ["#f5caff", "#c58aff", "#ff9dcc"],',
+'  movement: "slow spiral",',
+'});',
+'',
+'// No photograph. No picture transition.',
+'// The lights gather directly into one rose.',
+'const rose = formRoseFrom(lights, {',
+'  petals: 5,',
+'  style: "delicate glowing light",',
+'  center: "one tiny bright dot",',
+'  motion: "bloom slowly",',
+'});',
+'',
+'rose.open({ duration: 6200, easing: "gentle" });',
+'',
+'// Keep this moment quiet and beautiful.',
+'const message = "Happy New Year rahh 💜";',
+'writeByHand(message, {',
+'  feeling: "warm",',
+'  speed: "slow",',
+'  glow: "soft lavender",',
+'});',
+'',
+'await heart.finish();',
+'await rose.bloom();',
+'',
+'// A new year. A little light. A rose.',
+'// Made with care. 💜',
+'',
+'RUN();'
+];
+let full=lines.join('\n'),idx=0,typingTimer=null;
+ready.addEventListener('click',()=>{
+ opening.classList.remove('show');typing.classList.add('show');
+ window.setTimeout(typeNext,850);
+});
+function typeNext(){
+ if(idx>=full.length){caret.style.display='none';run.style.display='block';return}
+ codeEl.textContent+=full[idx++];
+ typing.scrollTop=typing.scrollHeight;
+ const ch=full[idx-1];typingTimer=window.setTimeout(typeNext,ch==='\n'?210:58);
+}
+run.addEventListener('click',()=>{
+ typing.classList.remove('show');show.classList.add('show');
+ window.setTimeout(startArt,650);
+});
+const canvas=document.getElementById('art'),ctx=canvas.getContext('2d');
+let W=0,H=0,particles=[],phase='heart',phaseStart=0,raf=0;
+function resize(){const dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function heartPoints(n){const out=[],cx=W/2,cy=H*.43,s=Math.min(W,H)*.012;for(let i=0;i<n;i++){let t=Math.PI*2*i/n;let x=16*Math.pow(Math.sin(t),3);let y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);out.push({x:cx+x*s,y:cy-y*s})}return out}
+function rosePoints(n){const out=[],cx=W/2,cy=H*.43,R=Math.min(W,H)*.22;for(let i=0;i<n;i++){let t=Math.PI*2*i/n;let r=R*(.22+.78*Math.abs(Math.cos(2.5*t)));out.push({x:cx+Math.cos(t)*r,y:cy+Math.sin(t)*r*.82})}return out}
+function startArt(){
+ const n=680,a=heartPoints(n),b=rosePoints(n);
+ particles=Array.from({length:n},(_,i)=>({x:a[i].x,y:a[i].y,ax:a[i].x,ay:a[i].y,bx:b[i].x,by:b[i].y,seed:Math.random()*Math.PI*2,size:1+Math.random()*1.7}));
+ phase='heart';phaseStart=performance.now();animate(phaseStart);
+}
+function animate(now){
+ ctx.clearRect(0,0,W,H);
+ const elapsed=now-phaseStart;
+ let morph=phase==='morph'?Math.min(1,elapsed/5200):0;
+ if(phase==='heart'&&elapsed>5700){phase='morph';phaseStart=now}
+ if(phase==='morph'&&morph>=1){phase='dot';phaseStart=now}
+ if(phase==='dot'&&elapsed>1100){phase='rose';phaseStart=now}
+ let bloom=phase==='rose'?Math.min(1,elapsed/6200):phase==='dot'?0:1;
+ const cx=W/2,cy=H*.43;
+ for(let i=0;i<particles.length;i++){
+  const p=particles[i];let x=p.ax,y=p.ay;
+  if(phase==='morph'){const e=morph*morph*(3-2*morph);x=p.ax+(p.bx-p.ax)*e;y=p.ay+(p.by-p.ay)*e}
+  else if(phase==='dot'){let e=Math.min(1,elapsed/1000);x=cx+(p.bx-cx)*(1-e);y=cy+(p.by-cy)*(1-e)}
+  else if(phase==='rose'){let e=Math.min(1,elapsed/6200);x=cx+(p.bx-cx)*e;y=cy+(p.by-cy)*e}
+  const pulse=phase==='heart'?1+Math.sin(now/680)*.045:1;
+  if(phase==='heart'){x=cx+(x-cx)*pulse;y=cy+(y-cy)*pulse}
+  const tw=.55+.45*Math.sin(now/500+p.seed);
+  ctx.beginPath();ctx.fillStyle='rgba(225,174,255,'+(.45+tw*.5)+')';ctx.shadowBlur=phase==='heart'?13:10;ctx.shadowColor='#d99aff';ctx.arc(x,y,p.size*tw,0,Math.PI*2);ctx.fill();
+ }
+ if(phase==='heart'){
+  ctx.save();ctx.textAlign='center';ctx.font='15px cursive';ctx.fillStyle='rgba(235,205,255,.65)';ctx.shadowBlur=15;ctx.shadowColor='#b46be8';ctx.fillText('♡',cx,cy+Math.min(W,H)*.29);ctx.restore();
+ }
+ if(phase==='rose'&&elapsed>3600){document.getElementById('final').classList.add('visible')}
+ if(phase!=='rose'||elapsed<9500)raf=requestAnimationFrame(animate);
+}
+</script>
+</body>
+</html>
